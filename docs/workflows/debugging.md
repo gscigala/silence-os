@@ -2,14 +2,16 @@
 
 ## Build metadata
 
-- Check the root and each nested checkout with `git status --short --branch`; the layer directories are independent Git repositories.
-- Verify selected synchronization playbook in `tools/layers-mngt/`, actual commits, and configured paths in `build/conf/bblayers.conf`.
-- Inspect effective local configuration (`build/conf/local.conf` is not checked in) and confirm `MACHINE`, `DISTRO`, and private variable values outside logs.
-- Investigate the unresolved `include conf/machine/${MACHINE}-extra.conf` in `meta-silence/conf/distro/silence.conf` before attributing parse errors to another layer.
-- For recipe issues, trace `SRC_URI`/`SRCREV`, `DEPENDS`, task overrides, patches and image package lists. Pay attention to `${AUTOREV}` and Git submodules.
+- Check the root and each affected nested checkout with `git status --short --branch`; layer directories are independent Git repositories.
+- Record the selected synchronization playbook, actual commits, and configured paths in `build/conf/bblayers.conf` using [the versioning checklist](../architecture/versioning.md).
+- Inspect effective local configuration without exposing private values; confirm non-sensitive `MACHINE` and `DISTRO` settings.
+- If machine-specific settings appear absent, inspect all `BBPATH` entries for `conf/machine/${MACHINE}-extra.conf`. BitBake `include` is optional and its absence is not itself a parse error; `require` is mandatory.
+- For recipe issues, trace `SRC_URI`/`SRCREV`, `DEPENDS`, `RDEPENDS`, task overrides, patches, installed files, and image package lists. Pay attention to `${AUTOREV}` and Git submodules.
 
 ## Device and boot
 
-Capture the exact image, machine, layer commits, generated deploy files, serial console output, and systemd journal. For audio, verify `config.txt`, deployed overlay, kernel DTB/overlay, ALSA config, and physical DAC. For e-paper, verify SPI is enabled, the display model matches the source path, and `bcm2835` integration is present. The repository does not define a canonical flashing procedure or hardware test suite.
+Capture the exact image, machine, layer commits, generated deploy files, serial console output, and systemd journal. For audio, verify `config.txt`, deployed overlays, kernel DTB/overlay, ALSA configuration, and the physical DAC. For e-paper, verify SPI, display model, wiring, bitmap paths, and `bcm2835` integration.
 
-Do not report a device boot, package, or network behavior as verified from metadata alone.
+For Connected Clock and Commutator, verify both `systemctl is-enabled` and `systemctl is-active`, then inspect whether any cron entry starts or stops the same units. The intended policy is boot startup; see the product layer's dated recipe review for known follow-up.
+
+The repository does not define a canonical flashing procedure or hardware test suite. Do not report device boot, package contents, network behavior, or peripheral operation as verified from metadata alone.

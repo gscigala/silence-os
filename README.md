@@ -50,7 +50,7 @@ To start the docker compilation environment, execute:
 
 To set up the compilation enviroment, you need to execute:
 
-	$ source layers/poky/oe-init-build-env
+	$ source sources/poky/oe-init-build-env
 	
 When the environment is correctly setted, you can now customize the build by appending to
 the file `conf/local.conf`:
@@ -90,8 +90,11 @@ To compile silence OS, execute:
 	
 Where `$image` is the required image. Available images :
 
-* silence-cron-connected-clock-image : connected-clock, started and stopped automatically
-		with time.
-* silence-commutator-image : commutator display, using e-paper screen.
+* silence-cron-connected-clock-image : base image with the connected-clock cron variant.
 * silence-image : minimalist image.
 * silence-dev-image : image used for development.
+
+The product recipes and their current image composition are documented in
+`sources/meta-silence/docs/ai/recipes.md`. Connected Clock and Commutator services
+are intended to start at boot; the existing cron integration is tracked for
+review in `sources/meta-silence/docs/ai/recipe-review-2026-12-20.md`.

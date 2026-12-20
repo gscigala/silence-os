@@ -3,14 +3,15 @@
 ## Documented steps
 
 1. Install Docker Engine and Ansible as required by `README.md`.
-2. Synchronize layers with `./sync.sh lastreleased` or another configuration listed in `tools/layers-mngt/`.
-3. Start the build container with `docker/run.sh`. The script requires host `qemu-aarch64-static` and a host `.gitconfig`.
-4. The entrypoint sets up `sources/poky/oe-init-build-env`. The README's `layers/poky` path is inconsistent with the checked-in `sources/poky` layout.
-5. Create/configure an ignored `build/conf/local.conf` using the README example as a starting point. Do not commit secrets. Confirm the `meta-silence` machine-extra include issue first.
-6. The README documents `time nice ionice bitbake <image>`.
+2. Select and run a synchronization configuration with `./sync.sh <configuration>`. Record the selected playbook and actual nested commits.
+3. Start the build container with `docker/run.sh` after checking its host prerequisites.
+4. Use `sources/poky/oe-init-build-env` to set up the host-side build environment. The container entrypoint uses the corresponding `/workdir/sources/poky/oe-init-build-env` path.
+5. Create or review the ignored `build/conf/local.conf` using the README example only as a starting point. Do not commit or log secrets. Confirm effective non-sensitive `MACHINE` and `DISTRO` values.
+6. Inspect the canonical image list in `sources/meta-silence/docs/ai/recipes.md` and the actual `recipes-core/images/` directory.
+7. When a build is explicitly requested, use the documented `time nice ionice bitbake <image>` invocation and preserve its result as build evidence.
 
-## Targets declared
+Use [the versioning checklist](../architecture/versioning.md) to avoid confusing Yocto, Poky, Silence OS, synchronization, and application-source versions.
 
-`silence-image`, `silence-dev-image`, `silence-cron-connected-clock-image` exist in `sources/meta-silence/recipes-core/images/`. The README's `silence-commutator-image` target is absent from the inspected tree. No target has been tested in this audit; successful parsing and compilation are unverified.
+## Validation limits
 
-`build/conf/bblayers.conf` references the expected source paths under `sources/`. Synchronization and actual checkout versions must agree with this config. See `docs/architecture/build-system.md` for revision and path caveats.
+No target is considered tested merely because its recipe exists or its name appears in documentation. Parsing, dependency resolution, packaging, image construction, boot, and hardware behavior are separate checks. See `sources/meta-silence/docs/ai/validation.md` for the product-layer validation matrix and record any checks that could not run.

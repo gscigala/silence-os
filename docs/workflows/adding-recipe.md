@@ -1,12 +1,12 @@
 # Adding or changing a recipe
 
-1. Put product-owned recipes and appends in `sources/meta-silence/recipes-*`; identify the exact upstream recipe before adding a `.bbappend`.
-2. Read the existing image recipes and decide which image should install the package. A recipe is not automatically part of an image.
-3. Declare build-time dependencies in `DEPENDS` and runtime dependencies in `RDEPENDS:${PN}`. Use existing `inherit` classes where they match the build system, and define installation and packaging explicitly.
-4. Pin external Git sources with an intentional `SRCREV` where reproducibility is required. If an existing recipe uses `${AUTOREV}`, document that moving-source behavior and resolve the selected revision during validation.
-5. Keep patches and service/config files beside the recipe in `files/` or its existing source directory. Check patch applicability against the fetched upstream revision. Submodule recipes may have custom `do_patch` code; preserve task ordering and inspect source submodule layout.
-6. Treat credentials substituted into configuration or units as secrets. Avoid storing them in versioned metadata, logs, and generated artifacts that may be distributed.
-7. Inspect impact on all three image recipes and the target machine. Hardware-specific changes need Raspberry Pi validation.
-8. Run only metadata checks/builds available and authorized for the task. This repository snapshot has no documented test suite; record unperformed build and hardware checks.
+1. Check the root and affected nested Git statuses. Put product-owned recipes and appends in `sources/meta-silence`; identify the exact upstream recipe before adding a `.bbappend`.
+2. Read the canonical product guidance in `sources/meta-silence/docs/ai/recipes.md`, `dependencies.md`, and `workflows.md`, then inspect the actual recipe and adjacent files.
+3. Declare build-time dependencies in `DEPENDS`, runtime dependencies in `RDEPENDS:${PN}`, and image membership in the appropriate image recipe or package group. Define installation and packaging explicitly.
+4. Keep external source revisions intentional. Do not silently replace pinned `SRCREV` values or describe `${AUTOREV}` and moving branches as reproducible.
+5. Keep patches and support files with their recipe. Check applicability against the fetched source and submodule revisions; preserve custom `do_patch` ordering where required.
+6. Treat credentials substituted into configuration or units as secrets. Determine every affected image and machine, and treat hardware-specific changes as requiring Raspberry Pi validation.
+7. For service changes, record the intended boot/cron policy first. Connected Clock and Commutator must start at boot; see `sources/meta-silence/docs/ai/recipe-review-2026-12-20.md`.
+8. Run only metadata checks, package tasks, or builds available and authorized for the task. No project-wide test suite is documented; record unperformed parsing, build, package, and hardware checks.
 
-Relevant examples are `connected-clock.bb` (Meson/systemd), Commutator Python recipes (setuptools3/systemd), `epaper-utility.bb` (submodule and patch handling), and `linux-raspberrypi_%.bbappend` (machine hardware customization).
+Relevant examples are `connected-clock.bb` (Meson/systemd), Commutator Python recipes (setuptools3/systemd), `epaper-utility.bb` (submodule and patch handling), and `linux-raspberrypi_%.bbappend` (hardware customization).

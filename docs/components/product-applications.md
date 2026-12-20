@@ -1,16 +1,9 @@
 # Product applications
 
-The product recipes are in `sources/meta-silence/recipes-multimedia/` and `recipes-support/`. They are separate from the upstream projects fetched through `SRC_URI`.
+Product application recipes are owned by the independent `sources/meta-silence` repository, separately from the upstream projects fetched through their `SRC_URI` values.
 
-| Component | Recipe and role | Integration |
-|---|---|---|
-| Connected clock | `connected-clock/connected-clock.bb`; Meson application | GStreamer/Boost, systemd service |
-| Clock schedule | `connected-clock/connected-clock-with-cron.bb` | Depends on connected-clock and cronie; starts at 06:50 and stops at 00:10 via cron |
-| Commutator display manager | `commutator-display-manager/commutator-display-manager.bb`; e-paper display management program | Meson, native libraries, submodule patch, systemd and cron |
-| IDFM reports | `commutator-idfm-line-reports/commutator-idfm-line-reports.bb` | Python, D-Bus, requests; token substituted into service unit; systemd/cron |
-| Sytadin | `commutator-sytadin/commutator-sytadin.bb` | Python, D-Bus, requests, BeautifulSoup; systemd/cron |
-| Vigicrues | `commutator-vigicrues/commutator-vigicrues.bb` | Python plus `python3-pyvigicrues`; station ID substituted into service; systemd/cron |
-| E-paper utility | `epaper-utility/epaper-utility.bb` | Meson, bcm2835, submodule patch, splash service and cleaning cron |
-| Waveshare library | `recipes-support/waveshare-e-paper/waveshare-e-paper.bb` | Builds a 2.15-inch display program with bcm2835 and installs a bitmap |
+The canonical component, recipe, dependency, and image inventory is in [`sources/meta-silence/docs/ai/recipes.md`](../../sources/meta-silence/docs/ai/recipes.md). Consult that document and the actual recipes before editing; this page intentionally does not duplicate the full inventory.
 
-Image inclusion is controlled by `silence-dev-image.bb` and `silence-cron-connected-clock-image.bb`. The presence of a recipe does not imply inclusion in every image. Source revisions, dependencies, files, and patch mechanics should be read directly in each recipe before edits. Some source repositories use `${AUTOREV}`; check the selected revision before reproducing a build.
+The documented product areas include Connected Clock, Commutator display/providers, and Waveshare e-paper utilities. Connected Clock and Commutator services are intended to **start at boot**. Existing cron start/stop integration and other recipe findings are tracked in [`sources/meta-silence/docs/ai/recipe-review-2026-12-20.md`](../../sources/meta-silence/docs/ai/recipe-review-2026-12-20.md); that follow-up document does not imply the recipe changes have already been applied.
+
+Image membership is controlled by image recipes and package groups, not by the presence of an application recipe. Source revisions, runtime dependencies, installed files, and hardware requirements must be checked in the active checkout.

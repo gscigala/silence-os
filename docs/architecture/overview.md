@@ -1,25 +1,27 @@
 # Silence OS architecture
 
-## Scope and evidence
+## Scope
 
-The root README identifies Silence OS as a Yocto Linux distribution for Raspberry Pi Zero WH, using Wi-Fi and a HiFiBerry DAC+ Zero. It describes connected-clock and e-paper use cases. The root repository primarily contains source synchronization, a build container, and build layer configuration; product recipes live in the separately checked out `sources/meta-silence`.
+The root README identifies Silence OS as a Yocto Linux distribution intended for a Raspberry Pi Zero WH with Wi-Fi and a HiFiBerry DAC+ Zero. The root repository contains source synchronization, the build container, `build/conf/bblayers.conf`, and project-wide documentation. Product recipes live in the independent `sources/meta-silence` Git checkout.
 
 ## Layers and product composition
 
-`build/conf/bblayers.conf` includes Poky (`meta`, `meta-poky`, `meta-yocto-bsp`), OpenEmbedded (`meta-oe`, `meta-networking`, `meta-python`), `meta-raspberrypi`, and `meta-silence`. Product metadata in `sources/meta-silence/conf/distro/silence.conf` derives from Poky's distro config and selects systemd, `usrmerge`, and removes NFS from distro features.
+`build/conf/bblayers.conf` supplies Poky (`meta`, `meta-poky`, `meta-yocto-bsp`), OpenEmbedded (`meta-oe`, `meta-networking`, `meta-python`), `meta-raspberrypi`, and `meta-silence`. The product distro derives from Poky and selects systemd and `usrmerge`.
 
-The product layer defines three image recipes: a minimal base image, an expanded development image, and a connected-clock-with-cron variant. The README also advertises `silence-commutator-image`, but no corresponding recipe exists in the current `meta-silence` tree. See [layers](layers.md), [build system](build-system.md), and [dependencies](dependencies.md).
+The canonical inventory of product images, recipes, and their declared composition is in [`sources/meta-silence/docs/ai/recipes.md`](../../sources/meta-silence/docs/ai/recipes.md). Image declarations show intent, not successful package resolution or a validated build. See also [layers](layers.md), [build system](build-system.md), and [dependencies](dependencies.md).
 
 ## Hardware and boot
 
-The README proposes `MACHINE = "raspberrypi0-wifi"`, U-Boot, SPI, and local timezone/Wi-Fi settings in `local.conf`; these are instructions, not committed configuration. The product layer adds the HiFiBerry device-tree overlay to the kernel and appends `dtoverlay=hifiberry-dac` to Raspberry Pi boot `config.txt`. The distro includes a machine-specific `*-extra.conf`, but no extra machine file exists in the present `meta-silence/conf` directory. The actual configured machine and resulting boot chain are therefore unverified. See [boot process](boot-process.md).
+The README proposes local machine, bootloader, SPI, timezone, and Wi-Fi settings; these are examples, not committed configuration. Product appends add HiFiBerry device-tree and boot configuration. The actual machine, effective bootloader selection, and resulting boot chain must be established from the effective configuration and generated artifacts. See [boot process](boot-process.md) and [hardware integration](../components/hardware-integration.md).
+
+Connected Clock and Commutator services are intended to start at boot. Existing cron integration is tracked separately in the product layer's recipe review; it must not be “fixed” by disabling the required boot activation.
 
 ## Source and release model
 
-`sync.sh` invokes Ansible playbooks under `tools/layers-mngt/` to populate independent Git checkouts under `sources/`. Release playbooks pin specific commits; `develop.yml` follows Scarthgap branches for upstream layers and `develop` for `meta-silence`. At inspection time the source trees were on Scarthgap for Poky/OpenEmbedded/Raspberry Pi and on `feature/commutator` for `meta-silence`. The latter checkout was `v0.4.0-36-g3adc48e`, while `lastreleased.yml` pins another meta-silence commit. This is not a verified release build matrix.
+`sync.sh` invokes Ansible playbooks under `tools/layers-mngt/` to populate independent Git checkouts under `sources/`. Release playbooks pin commits; `develop.yml` follows moving branches. The selected playbook and actual checkout can therefore differ.
 
-## Verified, inferred, and unknown
+Use the [versioning checklist](versioning.md) to distinguish the Yocto release, Poky version, Silence OS version, synchronization revisions, recipe `SRCREV` values, and effective local configuration. Dated checkout evidence belongs in `docs/validation/`, not in this durable overview.
 
-- **Verified:** repository files, configured BBLAYERS, image recipes, distro settings, hardware-related appends, and current nested Git revisions.
-- **Reasonable inference:** the product targets a Pi Zero WH with audio and optional e-paper peripheral functionality, based on the README and device-tree/boot configuration.
-- **Unknown:** actual deployed machine/image, successful current build, exact installed package contents, bootloader selection, boot medium/firmware behavior, update strategy, security support policy, and hardware validation results. No OTA/update mechanism is present in the inspected product metadata.
+## Evidence limits
+
+Repository files establish declared intent only. They do not prove successful parsing, dependency resolution, packaging, image build, boot, Wi-Fi, audio, display behavior, or update/security policy. Record performed and unperformed checks explicitly in the relevant validation report.
