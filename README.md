@@ -53,7 +53,10 @@ To set up the compilation enviroment, you need to execute:
 	$ source sources/poky/oe-init-build-env
 	
 When the environment is correctly setted, you can now customize the build by appending to
-the file `conf/local.conf`:
+the file `conf/local.conf` (that is, `build/conf/local.conf` from the repository root).
+This file is ignored by Git. **Enter your real secrets manually in this local file only**:
+Wi-Fi passphrase, service tokens, and other credentials must never be committed to either
+repository. The values below are placeholders, not credentials to copy into tracked files.
 
 	# Raspberry Pi IP compliance https://meta-raspberrypi.readthedocs.io/en/latest/ipcompliance.html
 	LICENSE_FLAGS_ACCEPTED = "synaptics-killswitch"
